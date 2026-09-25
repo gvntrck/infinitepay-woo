@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="InfinitePay Woo">
+	<description>WPCS para o gateway InfinitePay.</description>
+	<rule ref="WordPress"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="WordPress-Extra"/>
+	<config name="minimum_supported_wp_version" value="6.4"/>
+	<arg name="extensions" value="php"/>
+	<arg name="colors" value="1"/>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/assets/*</exclude-pattern>
+</ruleset>

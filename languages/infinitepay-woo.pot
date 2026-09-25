@@ -1,0 +1,9 @@
+# Translation template — gerar via WP-CLI:
+# wp i18n make-pot . languages/infinitepay-woo.pot --domain=infinitepay-woo
+msgid ""
+msgstr ""
+"Project-Id-Version: InfinitePay Gateway for WooCommerce 1.0.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: pt-BR\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
