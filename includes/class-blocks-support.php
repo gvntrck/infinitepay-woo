@@ -77,7 +77,7 @@ final class Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integ
 			'title'       => $this->get_setting( 'title', __( 'Pix e Cartão via InfinitePay', 'infinitepay-woo' ) ),
 			'description' => $this->get_setting( 'description', '' ),
 			'supports'    => array( 'products' ),
-			'icon'        => esc_url( INFINITEPAY_WOO_URL . 'assets/images/infinitepay-icon.svg' ),
+			'icon'        => esc_url( INFINITEPAY_WOO_ICON ),
 		);
 	}
 }

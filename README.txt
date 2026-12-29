@@ -6,7 +6,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.0
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,9 @@ Use a documentação interativa em https://www.infinitepay.io/checkout-documenta
 Não no MVP. Faça o estorno no app InfinitePay e marque como reembolsado manualmente no WooCommerce.
 
 == Changelog ==
+
+= 1.0.7 =
+* Substitui o ícone provisório pelo logotipo da InfinitePay no checkout clássico e em blocos.
 
 = 1.0.6 =
 * Atualiza a autoria e os links do plugin e esclarece que a integração é independente.

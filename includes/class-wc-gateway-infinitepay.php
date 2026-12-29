@@ -28,7 +28,7 @@ class WC_Gateway_InfinitePay extends \WC_Payment_Gateway {
 		$this->id                 = 'infinitepay';
 		$this->method_title       = __( 'InfinitePay', 'infinitepay-woo' );
 		$this->method_description = __( 'Aceite Pix com taxa zero e cartão de crédito em até 12x via Checkout Integrado da InfinitePay (redirecionamento seguro).', 'infinitepay-woo' );
-		$this->icon               = esc_url( INFINITEPAY_WOO_URL . 'assets/images/infinitepay-icon.svg' );
+		$this->icon               = esc_url( INFINITEPAY_WOO_ICON );
 		$this->has_fields         = false;
 		// Redirect-only: sem tokenização, sem reembolso automático no MVP.
 		$this->supports = array( 'products' );

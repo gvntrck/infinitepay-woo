@@ -35,8 +35,8 @@
 				createElement( 'img', {
 					key: 'icon',
 					src: icon,
-					alt: title,
-					style: { height: '20px', marginLeft: '8px', verticalAlign: 'middle' },
+					alt: '',
+					style: { height: '20px', width: 'auto', marginLeft: '8px', verticalAlign: 'middle' },
 				} )
 			);
 		}
