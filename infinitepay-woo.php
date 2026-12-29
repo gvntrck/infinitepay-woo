@@ -3,7 +3,7 @@
  * Plugin Name:       InfinitePay Gateway for WooCommerce
  * Plugin URI:        https://www.infinitepay.io/checkout
  * Description:       Aceite Pix (taxa zero) e cartão de crédito em até 12x via Checkout Integrado da InfinitePay. Redirect seguro + webhook + suporte ao Checkout Blocks e HPOS.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
@@ -27,7 +27,7 @@ namespace InfinitePay\Woo;
 defined( 'ABSPATH' ) || exit;
 
 // Plugin constants.
-define( 'INFINITEPAY_WOO_VERSION', '1.0.4' );
+define( 'INFINITEPAY_WOO_VERSION', '1.0.5' );
 define( 'INFINITEPAY_WOO_FILE', __FILE__ );
 define( 'INFINITEPAY_WOO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'INFINITEPAY_WOO_URL', plugin_dir_url( __FILE__ ) );

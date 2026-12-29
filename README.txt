@@ -7,7 +7,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.0
-Stable tag: 1.0.3
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,11 @@ Use a documentação interativa em https://www.infinitepay.io/checkout-documenta
 Não no MVP. Faça o estorno no app InfinitePay e marque como reembolsado manualmente no WooCommerce.
 
 == Changelog ==
+
+= 1.0.5 =
+* Valida o valor original da cobrança sem incluir juros de parcelamento.
+* Guarda os identificadores recebidos pelo webhook ou retorno para repetir consultas pendentes ou com erro.
+* Corrige o envio de cidade, estado, bairro e número do endereço de cobrança.
 
 = 1.0.4 =
 * Corrige a declaração de HPOS usando o identificador oficial `custom_order_tables`.
