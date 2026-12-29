@@ -11,6 +11,7 @@ define( 'DAY_IN_SECONDS', 86400 );
 define( 'MINUTE_IN_SECONDS', 60 );
 require __DIR__ . '/../includes/class-order-mapper.php';
 require __DIR__ . '/../includes/class-reconciler.php';
+require __DIR__ . '/../includes/class-plugin.php';
 
 function check( $ok ) {
 	if ( ! $ok ) {
@@ -20,7 +21,7 @@ function check( $ok ) {
 function sanitize_key( $s ) { return $s; }
 function sanitize_text_field( $s ) { return $s; }
 function __( $s ) { return $s; }
-function get_option() { return array( 'handle' => 'loja' ); }
+function get_option() { return array( 'handle' => 'loja', 'paid_status' => $GLOBALS['paid_status'] ?? '' ); }
 function is_wp_error() { return false; }
 function wc_get_orders( $args ) {
 	global $order;
@@ -37,6 +38,8 @@ class_alias( FakeClient::class, 'InfinitePay\Woo\Api_Client' );
 class WC_Order {
 	public array $meta = array( '_infinitepay_woo_order_nsu' => 'pedido', '_billing_number' => '42', '_billing_neighborhood' => 'Centro' );
 	public string $paid = '';
+	public string $gateway = 'infinitepay';
+	public function get_payment_method() { return $this->gateway; }
 	public function get_total() { return '10.00'; }
 	public function get_billing_postcode() { return '01001-000'; }
 	public function get_billing_address_1() { return 'Praça da Sé'; }
@@ -63,4 +66,14 @@ check( ! $order->is_paid() );
 FakeClient::$paid = true;
 Reconciler::reconcile();
 check( 'txn' === $order->paid && ! $order->get_meta( '_infinitepay_woo_retry' ) );
+$plugin = new InfinitePay\Woo\Plugin();
+check( 'completed' === $plugin->paid_order_status( 'completed', 1, $order ) );
+$paid_status = 'processing';
+check( 'processing' === $plugin->paid_order_status( 'completed', 1, $order ) );
+$paid_status = 'pending';
+check( 'processing' === $plugin->paid_order_status( 'processing', 1, $order ) );
+$paid_status = 'completed';
+check( 'completed' === $plugin->paid_order_status( 'processing', 1, $order ) );
+$order->gateway = 'other';
+check( 'processing' === $plugin->paid_order_status( 'processing', 1, $order ) );
 echo "OK\n";

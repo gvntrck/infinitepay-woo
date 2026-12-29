@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/gvntrck/infinitepay-woo
  * Update URI:        https://github.com/gvntrck/infinitepay-woo
  * Description:       Integração independente do WooCommerce com o Checkout Integrado da InfinitePay. Aceite Pix e cartão de crédito com confirmação automática de pagamento e suporte ao checkout em blocos e ao HPOS.
- * Version:           1.0.7
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
@@ -28,7 +28,7 @@ namespace InfinitePay\Woo;
 defined( 'ABSPATH' ) || exit;
 
 // Plugin constants.
-define( 'INFINITEPAY_WOO_VERSION', '1.0.7' );
+define( 'INFINITEPAY_WOO_VERSION', '1.1.0' );
 define( 'INFINITEPAY_WOO_ICON', plugin_dir_url( __FILE__ ) . 'assets/images/infinitepay-icon.svg?ver=' . INFINITEPAY_WOO_VERSION );
 define( 'INFINITEPAY_WOO_FILE', __FILE__ );
 define( 'INFINITEPAY_WOO_PATH', plugin_dir_path( __FILE__ ) );

@@ -22,6 +22,7 @@ final class Plugin {
 	public function run(): void {
 		// Gateway precisa do Woo carregado.
 		add_filter( 'woocommerce_payment_gateways', array( $this, 'register_gateway' ) );
+		add_filter( 'woocommerce_payment_complete_order_status', array( $this, 'paid_order_status' ), 10, 3 );
 		// Carrega imediatamente se plugins_loaded já rodou, além do fallback no hook.
 		$this->load_gateway_class();
 		add_action( 'plugins_loaded', array( $this, 'load_gateway_class' ), 12 );
@@ -42,6 +43,17 @@ final class Plugin {
 
 		// Link "Configurar" na lista de plugins.
 		add_filter( 'plugin_action_links_' . INFINITEPAY_WOO_BASENAME, array( $this, 'action_links' ) );
+	}
+
+	/** Aplica a preferência nos três fluxos que chamam payment_complete(). */
+	public function paid_order_status( $status, $order_id, $order ) {
+		if ( ! $order instanceof \WC_Order || 'infinitepay' !== $order->get_payment_method() ) {
+			return $status;
+		}
+
+		$settings = get_option( 'woocommerce_infinitepay_settings', array() );
+		$selected = $settings['paid_status'] ?? '';
+		return in_array( $selected, array( 'processing', 'completed' ), true ) ? $selected : $status;
 	}
 
 	/**

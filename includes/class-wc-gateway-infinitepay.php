@@ -79,6 +79,17 @@ class WC_Gateway_InfinitePay extends \WC_Payment_Gateway {
 				'description' => __( 'Opcional. Útil para múltiplas lojas na mesma conta InfinitePay. Ex: loja1-. Use apenas letras, números, - e _.', 'infinitepay-woo' ),
 				'default'     => '',
 			),
+			'paid_status'  => array(
+				'title'       => __( 'Status após confirmação do pagamento', 'infinitepay-woo' ),
+				'type'        => 'select',
+				'default'     => '',
+				'options'     => array(
+					''           => __( 'Automático (padrão do WooCommerce)', 'infinitepay-woo' ),
+					'processing' => __( 'Processando', 'infinitepay-woo' ),
+					'completed'  => __( 'Concluído', 'infinitepay-woo' ),
+				),
+				'description' => __( 'Use Processando se ainda precisar enviar o produto. Concluído pode disparar o e-mail de conclusão antes do envio.', 'infinitepay-woo' ),
+			),
 			'debug'        => array(
 				'title'       => __( 'Log de depuração', 'infinitepay-woo' ),
 				'type'        => 'checkbox',
