@@ -1,5 +1,4 @@
 === InfinitePay Gateway for WooCommerce ===
-Contributors: infinitepay
 Tags: woocommerce, pix, credit card, infinitepay, payment gateway
 Requires at least: 6.4
 Tested up to: 6.7
@@ -7,7 +6,7 @@ Requires PHP: 8.1
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.0
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +14,7 @@ Aceite Pix com taxa zero e cartão de crédito em até 12x via Checkout Integrad
 
 == Description ==
 
-Gateway oficial (MVP) que integra o WooCommerce ao **Checkout Integrado da InfinitePay**:
+Integração independente desenvolvida por Giovani para conectar o WooCommerce ao **Checkout Integrado da InfinitePay**:
 
 * Pix com taxa zero e aprovação imediata.
 * Cartão de crédito à vista ou em até 12x + Apple/Google Pay.
@@ -52,6 +51,9 @@ Use a documentação interativa em https://www.infinitepay.io/checkout-documenta
 Não no MVP. Faça o estorno no app InfinitePay e marque como reembolsado manualmente no WooCommerce.
 
 == Changelog ==
+
+= 1.0.6 =
+* Atualiza a autoria e os links do plugin e esclarece que a integração é independente.
 
 = 1.0.5 =
 * Valida o valor original da cobrança sem incluir juros de parcelamento.
