@@ -133,9 +133,8 @@ final class Order_Mapper {
 	 * @return bool
 	 */
 	public static function payment_amount_matches_order( \WC_Order $order, array $payment ): bool {
-		$amount = ! empty( $payment['paid_amount'] )
-			? (int) $payment['paid_amount']
-			: (int) ( $payment['amount'] ?? 0 );
+		// paid_amount pode incluir juros do parcelamento pagos pelo comprador.
+		$amount = (int) ( $payment['amount'] ?? 0 );
 
 		return $amount > 0 && $amount === self::order_total_to_cents( $order );
 	}
@@ -352,8 +351,10 @@ final class Order_Mapper {
 		return array(
 			'cep'          => $cep,
 			'street'       => mb_substr( $street, 0, 120 ),
-			'neighborhood' => mb_substr( sanitize_text_field( (string) $order->get_billing_city() ), 0, 80 ),
-			'number'       => 'S/N',
+			'neighborhood' => mb_substr( sanitize_text_field( (string) $order->get_meta( '_billing_neighborhood', true ) ), 0, 80 ),
+			'number'       => sanitize_text_field( (string) $order->get_meta( '_billing_number', true ) ),
+			'city'         => mb_substr( sanitize_text_field( (string) $order->get_billing_city() ), 0, 80 ),
+			'state'        => sanitize_text_field( (string) $order->get_billing_state() ),
 			'complement'   => mb_substr( sanitize_text_field( (string) $order->get_billing_address_2() ), 0, 80 ),
 		);
 	}

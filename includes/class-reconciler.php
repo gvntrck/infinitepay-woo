@@ -20,6 +20,15 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Reconciler {
 
+	/** Mantém identificadores ainda não confirmados separados da transação paga. */
+	public static function remember_attempt( \WC_Order $order, string $txn, string $slug ): void {
+		if ( $order->is_paid() || '' === $txn || '' === $slug ) {
+			return;
+		}
+		$order->update_meta_data( '_infinitepay_woo_retry', array( 'txn' => $txn, 'slug' => $slug ) );
+		$order->save_meta_data();
+	}
+
 	/**
 	 * Executa reconciliação.
 	 */
@@ -37,9 +46,10 @@ final class Reconciler {
 				'limit'          => 20,
 				'status'         => array( 'pending', 'on-hold' ),
 				'payment_method' => 'infinitepay',
-				'date_created'   => '<' . ( time() - 15 * MINUTE_IN_SECONDS ),
+				'date_created'   => ( time() - 7 * DAY_IN_SECONDS ) . '...' . ( time() - 15 * MINUTE_IN_SECONDS ),
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- reconcile hourly, lote 20, aceitável.
-				'meta_key'       => '_infinitepay_woo_order_nsu',
+				'meta_key'       => '_infinitepay_woo_retry',
+				'orderby'        => 'rand',
 			)
 		);
 
@@ -55,8 +65,9 @@ final class Reconciler {
 			}
 
 			$order_nsu = (string) $order->get_meta( '_infinitepay_woo_order_nsu', true );
-			$txn       = (string) $order->get_meta( '_infinitepay_woo_transaction_nsu', true );
-			$slug      = (string) $order->get_meta( '_infinitepay_woo_invoice_slug', true );
+			$attempt   = $order->get_meta( '_infinitepay_woo_retry', true );
+			$txn       = (string) ( $attempt['txn'] ?? '' );
+			$slug      = (string) ( $attempt['slug'] ?? '' );
 
 			// Sem txn/slug ainda (cliente nem abriu o checkout ou webhook não chegou):
 			// nada a consultar — payment_check exige os três.
@@ -78,6 +89,9 @@ final class Reconciler {
 			}
 
 			if ( ! empty( $check['paid'] ) && Order_Mapper::payment_amount_matches_order( $order, $check ) ) {
+				$order->update_meta_data( '_infinitepay_woo_transaction_nsu', $txn );
+				$order->update_meta_data( '_infinitepay_woo_invoice_slug', $slug );
+				$order->delete_meta_data( '_infinitepay_woo_retry' );
 				$order->add_order_note(
 					sprintf(
 						/* translators: %s: transaction NSU */
@@ -87,6 +101,7 @@ final class Reconciler {
 				);
 				$order->payment_complete( $txn );
 			} elseif ( ! empty( $check['paid'] ) ) {
+				$order->delete_meta_data( '_infinitepay_woo_retry' );
 				$order->update_status(
 					'on-hold',
 					__( 'InfinitePay: pagamento confirmado, mas o valor diverge do pedido. Em análise manual.', 'infinitepay-woo' )

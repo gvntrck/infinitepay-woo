@@ -42,6 +42,7 @@ phpcs --standard=WordPress includes/ infinitepay-woo.php
 ## Notas de segurança
 
 * Webhook sem HMAC na API atual → sempre revalidado via `POST /payment_check`.
-* Valor do webhook comparado com total do pedido; divergência → `on-hold` + revisão manual.
+* O valor original (`amount`) confirmado pelo `payment_check` precisa corresponder ao pedido. `paid_amount` pode incluir juros.
+* A reconciliação horária repete consultas pendentes ou com erro por até sete dias. Sem webhook e sem retorno do comprador, faltam os identificadores para consultar a API.
 * Retorno valida `order_key` com `hash_equals` + `payment_check` antes de `payment_complete`.
 * Sem tabela custom; metas HPOS-safe (`$order->update_meta_data` + `wc_get_orders` meta lookup).

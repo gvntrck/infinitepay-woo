@@ -51,8 +51,6 @@ final class Webhook_Handler {
 		$order_nsu       = isset( $data['order_nsu'] ) ? sanitize_text_field( (string) $data['order_nsu'] ) : '';
 		$transaction_nsu = isset( $data['transaction_nsu'] ) ? sanitize_text_field( (string) $data['transaction_nsu'] ) : '';
 		$invoice_slug    = isset( $data['invoice_slug'] ) ? sanitize_text_field( (string) $data['invoice_slug'] ) : '';
-		$amount          = isset( $data['amount'] ) ? absint( $data['amount'] ) : 0;
-		$paid_amount     = isset( $data['paid_amount'] ) ? absint( $data['paid_amount'] ) : 0;
 		$installments    = isset( $data['installments'] ) ? absint( $data['installments'] ) : 1;
 		$capture_method  = isset( $data['capture_method'] ) ? sanitize_key( (string) $data['capture_method'] ) : '';
 		$receipt_url     = isset( $data['receipt_url'] ) ? esc_url_raw( (string) $data['receipt_url'] ) : '';
@@ -85,26 +83,6 @@ final class Webhook_Handler {
 			exit;
 		}
 
-		// Valida valor para impedir baixa com amount adulterado.
-		$expected = Order_Mapper::order_total_to_cents( $order );
-		if ( $amount > 0 && $amount !== $expected ) {
-			$order->update_status(
-				'on-hold',
-				sprintf(
-					/* translators: 1: received amount, 2: expected amount, 3: transaction NSU */
-					__( 'InfinitePay: valor do webhook (%1$s) diverge do pedido (%2$s). Transação %3$s em análise manual.', 'infinitepay-woo' ),
-					number_format( $amount / 100, 2, ',', '.' ),
-					number_format( $expected / 100, 2, ',', '.' ),
-					$transaction_nsu
-				)
-			);
-			Api_Client::log( "webhook order {$order->get_id()}: divergência de valor (recebido {$amount}, esperado {$expected})" );
-			// 200 para NÃO retentar indefinidamente um caso que exige revisão manual.
-			status_header( 200 );
-			echo 'OK';
-			exit;
-		}
-
 		// Revalidação server-to-server obrigatória (não confia só no POST do webhook).
 		$settings = get_option( 'woocommerce_infinitepay_settings', array() );
 		$handle   = isset( $settings['handle'] ) ? sanitize_key( (string) $settings['handle'] ) : '';
@@ -130,6 +108,7 @@ final class Webhook_Handler {
 		$check = Api_Client::check_payment( $handle, $order_nsu, $transaction_nsu, $invoice_slug, $debug );
 
 		if ( is_wp_error( $check ) ) {
+			Reconciler::remember_attempt( $order, $transaction_nsu, $invoice_slug );
 			Api_Client::log( "webhook order {$order->get_id()}: payment_check falhou, pedindo retry — " . $check->get_error_message() );
 			status_header( 400 );
 			echo 'Bad Request';
@@ -137,6 +116,7 @@ final class Webhook_Handler {
 		}
 
 		if ( empty( $check['paid'] ) ) {
+			Reconciler::remember_attempt( $order, $transaction_nsu, $invoice_slug );
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: transaction NSU */
@@ -149,6 +129,7 @@ final class Webhook_Handler {
 			exit;
 		}
 
+		$order->delete_meta_data( '_infinitepay_woo_retry' );
 		if ( ! Order_Mapper::payment_amount_matches_order( $order, $check ) ) {
 			$order->update_status(
 				'on-hold',
@@ -164,7 +145,7 @@ final class Webhook_Handler {
 		$order->update_meta_data( '_infinitepay_woo_transaction_nsu', $transaction_nsu );
 		$order->update_meta_data( '_infinitepay_woo_invoice_slug', $invoice_slug );
 		$order->update_meta_data( '_infinitepay_woo_capture_method', $capture_method );
-		$order->update_meta_data( '_infinitepay_woo_paid_amount', $paid_amount > 0 ? $paid_amount : $amount );
+		$order->update_meta_data( '_infinitepay_woo_paid_amount', $check['paid_amount'] ?: $check['amount'] );
 		$order->update_meta_data( '_infinitepay_woo_receipt_url', $receipt_url );
 		$order->update_meta_data( '_infinitepay_woo_installments', max( 1, $installments ) );
 		$order->save();

@@ -90,6 +90,7 @@ final class Return_Handler {
 		$check = Api_Client::check_payment( $handle, $saved_nsu, $check_txn, $check_slug, $debug );
 
 		if ( is_wp_error( $check ) ) {
+			Reconciler::remember_attempt( $order, $check_txn, $check_slug );
 			Api_Client::log( "return order {$order->get_id()}: payment_check erro — " . $check->get_error_message() );
 			wc_add_notice( __( 'Estamos confirmando seu pagamento junto à InfinitePay. Aguarde alguns instantes.', 'infinitepay-woo' ), 'notice' );
 			wp_safe_redirect( self::thankyou_url( $order ) );
@@ -97,6 +98,7 @@ final class Return_Handler {
 		}
 
 		if ( ! empty( $check['paid'] ) && Order_Mapper::payment_amount_matches_order( $order, $check ) ) {
+			$order->delete_meta_data( '_infinitepay_woo_retry' );
 			if ( '' !== $check_txn ) {
 				$order->update_meta_data( '_infinitepay_woo_transaction_nsu', $check_txn );
 			}
@@ -124,6 +126,7 @@ final class Return_Handler {
 		}
 
 		if ( ! empty( $check['paid'] ) ) {
+			$order->delete_meta_data( '_infinitepay_woo_retry' );
 			$order->update_status(
 				'on-hold',
 				__( 'InfinitePay: pagamento confirmado, mas o valor diverge do pedido. Em análise manual.', 'infinitepay-woo' )
@@ -134,6 +137,7 @@ final class Return_Handler {
 		}
 
 		// Ainda não pago (ex: Pix expirado ou cartão recusado).
+		Reconciler::remember_attempt( $order, $check_txn, $check_slug );
 		wc_add_notice( __( 'Pagamento ainda não identificado. Se você já pagou, aguarde a confirmação automática.', 'infinitepay-woo' ), 'notice' );
 		wp_safe_redirect( $order->get_checkout_payment_url() );
 		exit;
